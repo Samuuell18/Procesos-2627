@@ -354,6 +354,20 @@ describe("PBI-10: diario de extracciones y ratios (lógica)", () => {
     assert.equal(despues.estado, "activa");
   });
 
+  it("eliminarExtraccion: si la borra un admin, el café vuelve a la bolsa del dueño", () => {
+    crearUsuarioActivo("ana@ejemplo.com");
+    const bolsa = crearBolsa("ana@ejemplo.com", 250);
+    const { extraccion } = logica.registrarExtraccion("ana@ejemplo.com", {
+      bolsaId: bolsa.id,
+      metodo: "V60",
+      cafeGramos: 18,
+      aguaGramos: 300,
+    });
+
+    logica.eliminarExtraccion("admin@ejemplo.com", extraccion.id, { esAdmin: true });
+    assert.equal(logica.obtenerBolsa("ana@ejemplo.com", bolsa.id).gramosRestantes, 250);
+  });
+
   it("eliminarExtraccion: si la bolsa ya se borró, la extracción se elimina igual", () => {
     crearUsuarioActivo("ana@ejemplo.com");
     const bolsa = crearBolsa("ana@ejemplo.com", 250);
